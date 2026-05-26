@@ -1,0 +1,28 @@
+services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:latest
+    container_name: ${KUMA_CONTAINER_NAME}
+
+    ports:
+      - "${KUMA_PORT}:3001"
+
+    volumes:
+      - ${KUMA_DATA_DIR}:/app/data
+
+    restart: unless-stopped
+
+    labels:
+      autoheal: "true"
+
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3001').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+        ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
